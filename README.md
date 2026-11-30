@@ -22,6 +22,8 @@ Measurements and investigations, for reference:
 
 ## Scripts and patches
 
+- [`scripts/i915-sriov-build-vm.sh`](scripts/i915-sriov-build-vm.sh): builds the driver modules for one dom0 kernel and one driver tag, offline, in a dev VM.
+- [`scripts/i915-sriov-install.sh`](scripts/i915-sriov-install.sh): checks the build output and installs it into `/lib/modules/<kernel>/extra/` in dom0. Dry run unless given `--yes`.
 - [`scripts/i915-vf.sh`](scripts/i915-vf.sh): creates the SR-IOV VFs and binds them to `pciback` (run in dom0 after each boot).
 - [`scripts/gpu-vf-status.py`](scripts/gpu-vf-status.py): read-only report of each VF as free or in use (dom0).
 - [`scripts/gpu-dispvm.py`](scripts/gpu-dispvm.py): starts one app in a new GPU disposable on a free VF (dom0). Method B.
