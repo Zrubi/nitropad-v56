@@ -14,7 +14,7 @@ Status as of 2026-11-12. Setup steps are in [i915-driver-setup.md](../i915-drive
 
 - dom0 kernel `7.2.11-1.qubes.fc41.x86_64`, with the custom i915 (strongtz/i915-sriov-dkms, tag 2026.11.05) in `extra/`.
 - dom0 kernel options: `i915.enable_guc=3 i915.max_vfs=7 module_blacklist=xe`, set in `/etc/default/grub` and regenerated to `/boot/grub2/grub.cfg`.
-- VM kernel `7.2.11-1.SRIOV`, built with `qubes-prepare-vm-kernel --include-devel`. Modules come from its `modules.img`.
+- VM kernel `7.2.11-1.SRIOV`, built with `qubes-prepare-vm-kernel`. Modules come from its `modules.img`.
 - Test AppVM: HVM, 8 GB static memory (no swap seen), `software-rendering` service off in dom0.
 - The guest sees the VF as `00:07.0`, bound to `i915` in SR-IOV VF mode.
 - Guest kernel options: `module_blacklist=xe`. It stops the guest from trying the `xe` driver, which otherwise logs a false or unimportant error. `i915.enable_guc` is not needed in the guest (tested).
