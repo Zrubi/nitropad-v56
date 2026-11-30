@@ -1,6 +1,6 @@
 # WebGL in Firefox on the vGPU AppVM: findings
 
-Status as of 2026-11-12. Part of the vGPU work; see [i915-sriov-findings.md](i915-sriov-findings.md) for the driver and display results, and [i915-sriov-build-notes.md](i915-sriov-build-notes.md) for setup.
+Status as of 2026-11-12. Part of the vGPU work; see [i915-sriov.md](i915-sriov.md) for the driver and display results, and [i915-driver-setup.md](../i915-driver-setup.md) for setup.
 
 ## Problem
 

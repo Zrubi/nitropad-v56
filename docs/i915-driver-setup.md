@@ -1,6 +1,8 @@
-# i915 SR-IOV on Qubes OS: build notes
+# i915 SR-IOV on Qubes OS: driver setup
 
-Findings and measurements are kept separately: [i915-sriov-findings.md](i915-sriov-findings.md) (driver, VFs, display scaling, rendering) and [webgl-firefox-findings.md](webgl-firefox-findings.md) (browser WebGL).
+Findings and measurements are kept separately: [findings/i915-sriov.md](findings/i915-sriov.md) (driver, VFs, display scaling, rendering) and [findings/webgl-firefox.md](findings/webgl-firefox.md) (browser WebGL).
+
+When the VFs exist, continue with [gpu-disposables.md](gpu-disposables.md) to run GPU disposables.
 
 Goal: enable SR-IOV virtual GPUs (VFs) on a Meteor Lake iGPU (`8086:7d55`) in Qubes OS 4.3, and give Linux AppVMs access to them for rendering and video.
 
@@ -85,7 +87,7 @@ Verified on the Meteor Lake machine, dom0 `7.2.11-1.qubes.fc41.x86_64`.
 
 7. **Create the VFs** with `scripts/i915-vf.sh` (in this repo): `sudo scripts/i915-vf.sh <count>`. It resets `sriov_numvfs`, unbinds each VF from `i915`, and binds it to `pciback` with `new_slot` and `bind`. It must run after every boot until it is a systemd unit.
 
-   After this, `scripts/gpu-vf-status.py` shows which VFs are free, and `scripts/gpu-dispvm.py` starts an app on a free VF. See [`gpu-dispvm-findings.md`](gpu-dispvm-findings.md).
+   After this, `scripts/gpu-vf-status.py` shows which VFs are free. To run GPU disposables on them, see [gpu-disposables.md](gpu-disposables.md).
 
    Create only as many VFs as you need. Each VF's share of the GPU address space (GGTT), contexts, and doorbells is set when the VFs are created, by dividing the available amount by the number of VFs (`pf_auto_provision_ggtt()` and related functions in `gt/iov/intel_iov_provisioning.c`). Idle VFs use no RAM, but they do reduce the share the active VF gets. For this setup, one VF is enough. A test comparing 1 and 3 VFs is pending; update this note if it shows a difference.
 
