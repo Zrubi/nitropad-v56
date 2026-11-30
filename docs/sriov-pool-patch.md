@@ -25,6 +25,9 @@ It touches two files in dom0:
   the disposable is created on disk and before it is saved or started. If a handler
   raises, the disposable is removed and the error is passed to the caller.
 
+The patch does not register the extension, because that is generated package metadata
+and not source code. See step 5 of [Applying the patch](#applying-the-patch).
+
 Read the patch before you apply it. It changes code that runs as root in dom0.
 
 ## Requirements
@@ -90,7 +93,19 @@ in a qube, and only the two resulting files go to dom0.
    sudo install -m 0644 -o root -g root ~/sriov.py "$QUBES_DIR/ext/sriov.py"
    ```
 
-5. **In dom0**, register the extension. Open the installed metadata with `vim`:
+5. **In dom0**, register the extension.
+
+   Qubes finds extensions through the `qubes.ext` entry points of the installed
+   `qubes-core-dom0` package. That list is the file `entry_points.txt` in the package's
+   `.egg-info` directory. It is generated when the package is built, from `setup.py`,
+   and it is not part of the source tree. A patch made from the source tree can
+   therefore not contain it, which is why this step is manual.
+
+   The full upstream change does include the registration, in `setup.py` and in the
+   file list of the RPM spec. Once the feature is part of a package, this step is not
+   needed.
+
+   Open the installed metadata with `vim`:
 
    ```
    sudo vim "$QUBES_DIR"/../qubes-*.egg-info/entry_points.txt
@@ -101,6 +116,10 @@ in a qube, and only the two resulting files go to dom0.
    ```
    qubes.ext.sriov = qubes.ext.sriov:SRIOVPoolExtension
    ```
+
+   The file belongs to the installed package, so a `qubes-core-dom0` update replaces it
+   and removes the registration. The extension then stays on disk but is not loaded,
+   which is the same state as after the rollback.
 
 6. **In dom0**, check that it imports, then restart `qubesd`. Do this when no backup or
    update is running:
