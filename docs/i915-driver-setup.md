@@ -47,7 +47,7 @@ Verified on the Meteor Lake machine, dom0 `7.2.11-1.qubes.fc41.x86_64`.
 
 ## Steps
 
-1. **dom0 kernel options.** Set `GRUB_CMDLINE_LINUX_DEFAULT` for the dom0 kernel: `i915.enable_guc=3 i915.max_vfs=7 module_blacklist=xe`. Regenerate the config with `sudo grub2-mkconfig -o /boot/grub2/grub.cfg`. Regenerate the initramfs with `sudo dracut --regenerate-all --force`. Re-sign `/boot` with Heads.
+1. **dom0 kernel options.** Set `GRUB_CMDLINE_LINUX_DEFAULT` for the dom0 kernel: `i915.enable_guc=3 i915.max_vfs=7 module_blacklist=xe`. Regenerate the config with `sudo grub2-mkconfig -o /boot/grub2/grub.cfg`. The initramfs is regenerated in step 5, after the custom modules are installed. Re-sign `/boot` with Heads after step 5, before you reboot. If you reboot before that, re-sign it now.
 
 2. **Copy the matching kernel headers from dom0 to the dev VM.** dom0 has no network, so the RPM is downloaded in dom0 and copied across. `--action=download` saves the requested packages to the current directory:
    ```
@@ -78,6 +78,12 @@ Verified on the Meteor Lake machine, dom0 `7.2.11-1.qubes.fc41.x86_64`.
    Verify that `vermagic` matches dom0: `7.2.11-1.qubes.fc41.x86_64 SMP preempt mod_unload`.
 
 5. **Copy the built modules to dom0 and install them** under `/lib/modules/7.2.11-1.qubes.fc41.x86_64/extra/`. Record the checksums in the dev VM first (`sha256sum` on `drivers/gpu/drm/i915/i915.ko` and `compat/intel_sriov_compat.ko`), then pull the files into dom0 with `qvm-run --pass-io <dev-vm> 'cat <path>' > <file>`, verify the checksums match, and install them. Run `depmod -a`, and check `modinfo -k 7.2.11-1.qubes.fc41.x86_64 -n i915` (it should point into `extra/`).
+
+   **Then regenerate the initramfs of this kernel,** so it contains the custom `i915`. This has to come after the modules are installed, an initramfs built earlier has only the in-tree module:
+   ```
+   sudo dracut --force /boot/initramfs-7.2.11-1.qubes.fc41.x86_64.img 7.2.11-1.qubes.fc41.x86_64
+   ```
+   Only this kernel is regenerated, not all of them (`--regenerate-all`), so the initramfs of the older kernels stays as it was and they remain a working fallback. Re-sign `/boot` with Heads before you reboot.
 
 6. **Build the VM kernel package** in dom0 with `qubes-prepare-vm-kernel`, using a short display name:
    ```
