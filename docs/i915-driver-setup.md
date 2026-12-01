@@ -64,9 +64,9 @@ Verified on the Meteor Lake machine, dom0 `7.2.11-1.qubes.fc41.x86_64`.
    ```
    The `ls` must show the headers. This replaces the earlier `qvm-run --pass-io` copy method.
 
-3. **Install the build headers in dom0** (optional, needed for step 6 with `--include-devel`):
+3. **Install the VM kernel support package in dom0** (needed for step 6; skip it if it is already installed):
    ```
-   sudo qubes-dom0-update qubes-kernel-vm-support kernel-devel
+   sudo qubes-dom0-update qubes-kernel-vm-support
    ```
 
 4. **Build the driver in the dev VM**, from tag `2026.11.05`, against the `7.2.11` headers from step 2:
@@ -81,9 +81,9 @@ Verified on the Meteor Lake machine, dom0 `7.2.11-1.qubes.fc41.x86_64`.
 
 6. **Build the VM kernel package** in dom0 with `qubes-prepare-vm-kernel`, using a short display name:
    ```
-   sudo qubes-prepare-vm-kernel --include-devel 7.2.11-1.qubes.fc41.x86_64 7.2.11-1.SRIOV
+   sudo qubes-prepare-vm-kernel 7.2.11-1.qubes.fc41.x86_64 7.2.11-1.SRIOV
    ```
-   `--include-devel` needs step 3. Drop the flag if you skip step 3. Check that `/var/lib/qubes/vm-kernels/7.2.11-1.SRIOV/` contains `vmlinuz`, `initramfs`, and `modules.img`, and that `modules.img` contains `extra/i915.ko`.
+   Check that `/var/lib/qubes/vm-kernels/7.2.11-1.SRIOV/` contains `vmlinuz`, `initramfs`, and `modules.img`, and that `modules.img` contains `extra/i915.ko`.
 
 7. **Create the VFs** with `scripts/i915-vf.sh` (in this repo): `sudo scripts/i915-vf.sh <count>`. It resets `sriov_numvfs`, unbinds each VF from `i915`, and binds it to `pciback` with `new_slot` and `bind`. It must run after every boot until it is a systemd unit.
 
