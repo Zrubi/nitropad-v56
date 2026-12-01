@@ -1,6 +1,24 @@
 # NitroPad v56
 
-Notes and configuration for the Nitropad V56 laptop (Meteor Lake iGPU) running Qubes OS.
+Notes and optional extras for the Nitrokey NitroPad V56 (Intel Meteor Lake iGPU) running
+Qubes OS.
+
+**Qubes OS runs on this laptop without any of this.** The NitroPad V56 is
+[certified for Qubes OS](https://doc.qubes-os.org/en/latest/user/hardware/certified-hardware/nitropad-v56.html),
+and a standard installation works on it without modification. The pages here are not a
+setup guide for getting Qubes OS to run.
+
+What is in this repository:
+
+- **A new and optional feature that Qubes OS currently does not offer:** sharing the integrated GPU between
+  qubes through SR-IOV, with an out-of-tree driver in dom0, so that apps in a qube can use
+  the GPU instead of software rendering. It is experimental, tested on one machine, and not
+  supported by the Qubes OS Project or Nitrokey. 
+- **Findings from using this laptop,** mainly about that feature: measurements, limits and
+  open items.
+- **Links to firmware and hardware issues** found on this laptop and reported upstream
+  (see [Related links](#related-links)). They are not fixed here.
+
 
 ## Where to start
 
@@ -31,7 +49,7 @@ Measurements and investigations, for reference:
 
 ## Related links
 
-- Driver source: [strongtz/i915-sriov-dkms](https://github.com/strongtz/i915-sriov-dkms), release [2026.11.05](https://github.com/strongtz/i915-sriov-dkms/releases/tag/2026.11.05) (the version used here)
+- Driver source: [strongtz/i915-sriov-dkms](https://github.com/strongtz/i915-sriov-dkms) 
 - Upstream feature request for the VF pool: [qubes-issues#11293](https://github.com/QubesOS/qubes-issues/issues/11293)
 - Upstream bug reports (Dasharo):
   - [Issue #1617: phantom eDP in the VBT](https://github.com/Dasharo/dasharo-issues/issues/1617#issuecomment-6676778443)
